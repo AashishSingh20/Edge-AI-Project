@@ -1,0 +1,7 @@
+Metric,Value
+Overall Mean MAE,0.1853249512736373
+Overall Mean RMSE,0.2388802910840827
+Overall Mean R2,0.9993452408142998
+Average MAE Improvement vs Baselines (%),32.748830381220166
+Average RMSE Improvement vs Baselines (%),30.37397238751332
+Number of Baselines Compared,4.0
