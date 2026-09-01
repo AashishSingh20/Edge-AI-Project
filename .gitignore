@@ -28,3 +28,8 @@ Thumbs.db
 # Large generated datasets
 data/processed/weather_with_anomalies.csv
 notebooks/data/
+
+# Local SQLite database
+database/*.db
+database/*.db-shm
+database/*.db-wal
