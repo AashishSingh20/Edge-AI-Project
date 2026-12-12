@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edge-AI Resilient Aggregation System - Complete Project Guide</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;line-height:1.55;color:#202733;max-width:1100px;margin:auto;padding:35px;background:#fff}
+h1,h2,h3{color:#243b53} h1{border-bottom:3px solid #243b53;padding-bottom:15px}
+h2{margin-top:38px;border-bottom:1px solid #ccd2d8;padding-bottom:7px}
+h3{margin-top:25px}.box{border:1px solid #ccd2d8;border-left:5px solid #243b53;padding:14px 18px;margin:15px 0;background:#f7f8fa}
+.viva{border-left-color:#28613d;background:#f3f8f4}.warn{border-left-color:#8a621b;background:#fbf8ef}
+pre{background:#f4f5f6;border:1px solid #d5d9de;padding:15px;overflow:auto}
+table{border-collapse:collapse;width:100%;margin:15px 0 25px;font-size:14px}
+th,td{border:1px solid #ccd2d8;padding:8px;text-align:left;vertical-align:top}
+th{background:#eef1f4;color:#243b53}.num{text-align:right;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.card{border:1px solid #ccd2d8;padding:14px}
+code{background:#eef0f2;padding:2px 4px;border-radius:3px}
+.small{color:#606a75;font-size:13px}
+@media(max-width:700px){body{padding:18px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<h1>Edge-AI-Based Resilient Aggregation System for IoT Applications</h1>
+<p><strong>Complete Project Explanation, Technical Workflow, Results and Viva Guide</strong></p>
+
+<div class="box">
+<strong>60-second project explanation:</strong>
+“I developed a lightweight Edge-AI-based resilient sensor aggregation system that detects unreliable
+sensor behavior and dynamically reduces the influence of faulty, missing, anomalous, or drifting
+sensors using a Hybrid V2 reliability-aware weighting mechanism.”
+</div>
+
+<h2>1. What is the project?</h2>
+<p>
+The project is a resilient multi-sensor aggregation system for IoT applications. The main problem is
+not weather prediction. The problem is that an IoT system may receive measurements from several sensors,
+while some sensors can become unreliable because of faults, spikes, missing data, communication gaps,
+cross-sensor anomalies, or gradual drift.
+</p>
+<p>
+Instead of giving every sensor equal influence, the system assesses sensor behavior and dynamically
+adjusts how much each sensor contributes to the final aggregated value.
+</p>
+
+<pre>
+Historical Weather Data
+        ↓
+Data Cleaning / Preparation
+        ↓
+Sensor Simulation
+        ↓
+Fault / Anomaly Injection
+        ↓
+Sensor Health & Reliability Assessment
+        ↓
+Hybrid V2 Weight Calculation
+        ↓
+Resilient Weighted Aggregation
+        ↓
+Final Aggregated IoT Data
+        ↓
+MAE / RMSE / R² Evaluation
+</pre>
+
+<h2>2. Why weather data?</h2>
+<p>
+Weather data provides a useful multivariate, time-dependent sensing environment. Five variables were
+used: temperature, dew point, relative humidity, wind speed, and sea-level pressure.
+</p>
+<div class="box">
+<strong>Critical viva point:</strong> Weather is the experimental vehicle, not the research target.
+The project evaluates sensor resilience and aggregation quality, not weather forecasting.
+</div>
+
+<h2>3. Project structure</h2>
+<pre>
+Edge AI Project/
+├── config/              → thresholds and configuration
+├── data/
+│   ├── raw/             → original source data
+│   ├── processed/       → cleaned/processed data
+│   └── simulated/       → simulated sensor data
+├── Diagram/             → architecture diagrams
+├── models/              → model/Edge-AI artifacts if required
+├── notebooks/
+│   ├── 01_data_cleaning.ipynb
+│   ├── 02_data_exploration.ipynb
+│   ├── 03_sensor_simulation.ipynb
+│   ├── 04_anomaly_detection.ipynb
+│   └── 05_resilient_aggregation.ipynb
+├── results/             → metrics, tables and plots
+├── src/                 → reusable Python modules
+├── tests/               → testing
+└── main.py              → pipeline entry point
+</pre>
+
+<table>
+<tr><th>Folder</th><th>Why it exists</th></tr>
+<tr><td>raw</td><td>Preserves the original source data.</td></tr>
+<tr><td>processed</td><td>Contains cleaned and prepared data.</td></tr>
+<tr><td>simulated</td><td>Contains artificial sensor streams used for reproducible experiments.</td></tr>
+<tr><td>results</td><td>Contains evaluation outputs and figures.</td></tr>
+<tr><td>src</td><td>Contains reusable implementation logic.</td></tr>
+<tr><td>tests</td><td>Supports checking the implementation.</td></tr>
+</table>
+
+<h2>4. Data cleaning and preparation</h2>
+<p>
+The original weather observations were inspected, cleaned and synchronized to create a consistent
+reference dataset. The final reference dataset contains <strong>100,714 timestamps</strong>.
+</p>
+<p>
+The reference dataset is important because the fault-affected sensor data are simulated. The original
+reference values provide the basis for calculating aggregation error.
+</p>
+<div class="box viva">
+<strong>Viva:</strong> “We keep a clean reference because it gives us a controlled value against which
+the aggregated output can be evaluated using MAE, RMSE and R².”
+</div>
+
+<h2>5. Sensor simulation</h2>
+<p>
+Five sensor streams were simulated from the prepared reference data. This represents an IoT environment
+where several sensors observe related environmental conditions.
+</p>
+<p>
+The simulated data contain <strong>503,570 sensor-feature records</strong>.
+Simulation allows faults to be injected in a controlled and reproducible way while retaining the
+reference data for evaluation.
+</p>
+<div class="box">
+<strong>Future deployment:</strong> The simulated input can later be replaced with readings from
+physical IoT sensors while retaining the core health assessment and aggregation logic.
+</div>
+
+<h2>6. Fault and anomaly injection</h2>
+<table>
+<tr><th>Condition</th><th>Meaning</th><th>Required response</th></tr>
+<tr><td>Fault injected</td><td>Deliberately faulty sensor observations.</td><td>Reduce unreliable influence.</td></tr>
+<tr><td>Communication gap</td><td>Sensor temporarily does not provide data.</td><td>Use remaining available sensors.</td></tr>
+<tr><td>Isolated missing</td><td>Individual observations are absent.</td><td>Exclude unavailable observation.</td></tr>
+<tr><td>Cross-sensor anomaly</td><td>One sensor disagrees with the others.</td><td>Reduce its contribution.</td></tr>
+<tr><td>Gradual drift</td><td>Sensor progressively deviates.</td><td>Represent degradation through adaptive health.</td></tr>
+</table>
+
+<table>
+<tr><th>Condition</th><th>Count</th></tr>
+<tr><td>Fault injected</td><td>503</td></tr>
+<tr><td>Communication gap</td><td>746</td></tr>
+<tr><td>Isolated missing</td><td>302</td></tr>
+<tr><td>Cross-sensor anomaly</td><td>494</td></tr>
+<tr><td>Gradual drift present</td><td>100,714 timestamps</td></tr>
+</table>
+<p>Fault conditions may overlap. Gradual drift is persistent and is treated as a long-term sensor-health condition.</p>
+
+<h2>7. Anomaly detection and sensor health</h2>
+<p>
+The Edge-AI stage examines both temporal behavior and cross-sensor consistency. It does not simply
+accept every reading.
+</p>
+<ul>
+<li><strong>Cross-sensor consistency:</strong> checks whether a sensor agrees with the other observations.</li>
+<li><strong>Temporal behavior:</strong> examines recent behavior using a window.</li>
+<li><strong>Anomaly evidence:</strong> abnormal observations contribute to health assessment.</li>
+<li><strong>Adaptive reliability:</strong> represents changing sensor health.</li>
+</ul>
+
+<table>
+<tr><th>Parameter</th><th>Value</th><th>Purpose</th></tr>
+<tr><td>Window size</td><td>10</td><td>Recent temporal behavior.</td></tr>
+<tr><td>Minimum normalized change</td><td>1.0</td><td>Change-based detection configuration.</td></tr>
+<tr><td>Minimum R²</td><td>0.20</td><td>Temporal/drift-related assessment configuration.</td></tr>
+</table>
+
+<p>
+The final adaptive detector workflow produced approximately <strong>2.76 million detection records</strong>
+and approximately <strong>373 thousand detected records</strong>.
+</p>
+
+<div class="box viva">
+<strong>Viva — How do you know a sensor is faulty?</strong><br>
+“We use temporal and cross-sensor evidence. Abnormal deviations, missing observations, communication
+gaps and persistent changes provide evidence about sensor health, which is then reflected in adaptive
+reliability.”
+</div>
+
+<h2>8. Fixed and adaptive reliability</h2>
+<div class="grid">
+<div class="card"><h3>Fixed reliability</h3><p>Baseline trust assigned to a sensor. It answers: <em>How trustworthy is this sensor in general?</em></p></div>
+<div class="card"><h3>Adaptive reliability</h3><p>Changing health based on observed behavior. It answers: <em>How trustworthy does this sensor appear now?</em></p></div>
+</div>
+<p>
+Using both is useful because a sensor can have a good historical reputation but temporarily behave badly,
+or it can show persistent degradation that should affect its contribution.
+</p>
+
+<h2>9. Hybrid V2 — the main contribution</h2>
+<p>
+Hybrid V2 is the central aggregation mechanism. It combines fixed reliability, adaptive reliability,
+deviation-based confidence and availability handling.
+</p>
+<pre>
+Fixed Reliability
+       +
+Adaptive Reliability
+       +
+Deviation Confidence
+       +
+Availability Handling
+       ↓
+Weight Fusion
+       ↓
+Weight Normalization
+       ↓
+Resilient Weighted Aggregation
+</pre>
+
+<p>The unnormalized Hybrid V2 weight is:</p>
+<div class="box">
+<strong>w̃<sub>i,f</sub>(t) = R<sub>i</sub><sup>fixed</sup> × R<sub>i</sub><sup>adaptive</sup>(t) × C<sub>i,f</sub>(t)</strong>
+</div>
+
+<p>The robust reference is based on the median:</p>
+<div class="box"><strong>m<sub>f</sub>(t) = median{x<sub>1,f</sub>(t), ..., x<sub>N,f</sub>(t)}</strong></div>
+
+<p>Deviation is:</p>
+<div class="box"><strong>d<sub>i,f</sub>(t) = |x<sub>i,f</sub>(t) − m<sub>f</sub>(t)|</strong></div>
+
+<p>The deviation confidence used in the formulation is:</p>
+<div class="box"><strong>C<sub>i,f</sub>(t) = 1 / (1 + d<sub>i,f</sub>(t))</strong></div>
+
+<p>Weights are normalized only over available sensors:</p>
+<div class="box"><strong>w<sub>i,f</sub>(t) = w̃<sub>i,f</sub>(t) /
+Σ<sub>j ∈ A<sub>f</sub>(t)</sub> w̃<sub>j,f</sub>(t)</strong></div>
+
+<p>The final estimate is:</p>
+<div class="box"><strong>x̂<sub>f</sub>(t) = Σ<sub>i ∈ A<sub>f</sub>(t)</sub> w<sub>i,f</sub>(t)x<sub>i,f</sub>(t)</strong></div>
+
+<p>
+A missing sensor does not contribute a fake zero. It is treated as unavailable and the remaining valid
+weights are normalized.
+</p>
+
+<h2>10. Why Hybrid V2 instead of only Median?</h2>
+<p>
+Median is robust to isolated extreme values, but it does not explicitly model individual sensor
+trustworthiness. Hybrid V2 adds sensor-specific fixed and adaptive reliability plus current deviation
+confidence.
+</p>
+<div class="box viva">
+<strong>Viva:</strong> “Median provides robustness against extreme observations, but does not explicitly
+consider individual sensor reliability. Hybrid V2 combines robust deviation information with established
+reliability, adaptive sensor health and current confidence. In our experiments, Hybrid V2 achieved
+7.30% lower MAE and 8.57% lower RMSE than median.”
+</div>
+
+<h2>11. Baseline methods</h2>
+<table>
+<tr><th>Method</th><th>Purpose</th></tr>
+<tr><td>Simple Mean</td><td>Equal contribution from available sensors; basic baseline.</td></tr>
+<tr><td>Median</td><td>Robust statistical baseline.</td></tr>
+<tr><td>Fixed Reliability</td><td>Tests static sensor trust.</td></tr>
+<tr><td>Adaptive Resilient</td><td>Tests changing sensor reliability.</td></tr>
+<tr><td><strong>Hybrid V2</strong></td><td><strong>Proposed combination of reliability and confidence signals.</strong></td></tr>
+</table>
+
+<h2>12. Experimental setup</h2>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Reference timestamps</td><td>100,714</td></tr>
+<tr><td>Simulated records</td><td>503,570</td></tr>
+<tr><td>Simulated sensors</td><td>5</td></tr>
+<tr><td>Features</td><td>5</td></tr>
+<tr><td>Window size</td><td>10</td></tr>
+<tr><td>Minimum normalized change</td><td>1.0</td></tr>
+<tr><td>Minimum R²</td><td>0.20</td></tr>
+</table>
+
+<h2>13. Evaluation metrics</h2>
+<table>
+<tr><th>Metric</th><th>Meaning</th><th>Better direction</th></tr>
+<tr><td>MAE</td><td>Average absolute aggregation error.</td><td>Lower</td></tr>
+<tr><td>RMSE</td><td>Error metric that penalizes larger errors more strongly.</td><td>Lower</td></tr>
+<tr><td>R²</td><td>Agreement between aggregate and reference variation.</td><td>Higher</td></tr>
+</table>
+<pre>
+MAE  = (1/M) Σ |yₖ − ŷₖ|
+
+RMSE = √[(1/M) Σ(yₖ − ŷₖ)²]
+
+R²   = 1 − Σ(yₖ − ŷₖ)² / Σ(yₖ − ȳ)²
+</pre>
+
+<h2>14. Final overall results</h2>
+<table>
+<tr><th>Method</th><th>Mean MAE</th><th>Mean RMSE</th><th>Mean R²</th></tr>
+<tr><td>Simple Mean</td><td>0.387836</td><td>0.469388</td><td>0.997359</td></tr>
+<tr><td>Adaptive Resilient</td><td>0.385331</td><td>0.459544</td><td>0.997504</td></tr>
+<tr><td>Fixed Reliability</td><td>0.230443</td><td>0.283704</td><td>0.999059</td></tr>
+<tr><td>Median</td><td>0.199910</td><td>0.261272</td><td>0.999220</td></tr>
+<tr><th>Hybrid V2</th><th>0.185325</th><th>0.238880</th><th>0.999345</th></tr>
+</table>
+
+<p>Hybrid V2 ranked first on all three overall metrics in the evaluated experiments.</p>
+
+<table>
+<tr><th>Comparison</th><th>MAE improvement</th><th>RMSE improvement</th></tr>
+<tr><td>vs. Median</td><td>7.30%</td><td>8.57%</td></tr>
+<tr><td>vs. Fixed Reliability</td><td>19.58%</td><td>15.80%</td></tr>
+<tr><td>vs. Adaptive Resilient</td><td>51.91%</td><td>48.02%</td></tr>
+<tr><td>vs. Simple Mean</td><td>52.22%</td><td>49.11%</td></tr>
+</table>
+
+<h2>15. Fault-condition results</h2>
+<table>
+<tr><th>Condition</th><th>Hybrid V2 Mean MAE</th></tr>
+<tr><td>No transient fault</td><td>0.184916</td></tr>
+<tr><td>Fault injected</td><td>0.203555</td></tr>
+<tr><td>Communication gap</td><td>0.218301</td></tr>
+<tr><td>Isolated missing</td><td>0.208877</td></tr>
+<tr><td>Cross-sensor anomaly</td><td>0.201954</td></tr>
+<tr><td>Gradual drift</td><td>0.185325</td></tr>
+</table>
+<p>
+Communication gaps produced the highest mean MAE among transient conditions because fewer valid
+observations were available. The system nevertheless continued aggregation using available sensors.
+</p>
+
+<h2>16. Feature-wise results</h2>
+<table>
+<tr><th>Feature</th><th>MAE</th><th>RMSE</th><th>R²</th></tr>
+<tr><td>Temperature</td><td>0.086810</td><td>0.111767</td><td>0.999819</td></tr>
+<tr><td>Dew Point</td><td>0.087123</td><td>0.111714</td><td>0.999702</td></tr>
+<tr><td>Relative Humidity</td><td>0.425116</td><td>0.548692</td><td>0.999344</td></tr>
+<tr><td>Wind Speed</td><td>0.162773</td><td>0.211170</td><td>0.998647</td></tr>
+<tr><td>Sea-Level Pressure</td><td>0.164803</td><td>0.211060</td><td>0.999215</td></tr>
+</table>
+
+<p>
+Temperature and dew point had the lowest absolute errors. Relative humidity had the highest MAE and
+RMSE. All features nevertheless achieved R² above 0.998.
+</p>
+
+<h2>17. Why the system is resilient</h2>
+<ul>
+<li><strong>Spikes:</strong> large cross-sensor deviation can reduce confidence.</li>
+<li><strong>Faults:</strong> reliability and confidence can reduce faulty sensor influence.</li>
+<li><strong>Missing data:</strong> unavailable observations are excluded.</li>
+<li><strong>Communication gaps:</strong> remaining sensors can still be aggregated.</li>
+<li><strong>Cross-sensor anomalies:</strong> disagreement affects contribution.</li>
+<li><strong>Drift:</strong> persistent temporal behavior can affect adaptive reliability.</li>
+</ul>
+
+<h2>18. Why it is Edge-AI</h2>
+<p>
+The intelligent processing is designed to occur close to the sensing source: sensor-health assessment,
+reliability estimation, Hybrid V2 weighting and resilient aggregation. The current study uses historical
+and simulated data, but the architecture is intended to support future edge-device deployment.
+</p>
+<div class="box viva">
+<strong>Viva:</strong> “The Edge-AI part is the local sensor-health and aggregation intelligence. We
+currently validate it with historical and simulated data; physical edge deployment is future work.”
+</div>
+
+<h2>19. Is this a conventional ML prediction model?</h2>
+<p>
+No. The central objective is not supervised weather forecasting. The system uses lightweight,
+data-driven sensor-health and reliability processing for resilient sensor fusion and aggregation.
+</p>
+<div class="box warn">
+Do not describe the project as a weather prediction system during the viva.
+</div>
+
+<h2>20. Project notebook map</h2>
+<table>
+<tr><th>Notebook</th><th>What it does</th><th>Simple explanation</th></tr>
+<tr><td>01_data_cleaning.ipynb</td><td>Cleaning/preparation</td><td>Creates a dependable reference dataset.</td></tr>
+<tr><td>02_data_exploration.ipynb</td><td>Exploration</td><td>Understands the selected sensing variables and their behavior.</td></tr>
+<tr><td>03_sensor_simulation.ipynb</td><td>Simulation</td><td>Creates multiple sensor streams.</td></tr>
+<tr><td>04_anomaly_detection.ipynb</td><td>Detection/health</td><td>Finds abnormal behavior and supports adaptive reliability.</td></tr>
+<tr><td>05_resilient_aggregation.ipynb</td><td>Aggregation/evaluation</td><td>Runs resilient methods, Hybrid V2 and final comparisons.</td></tr>
+</table>
+
+<h2>21. Important result files</h2>
+<ul>
+<li><code>results/threshold_aggregation_comparison.csv</code></li>
+<li><code>results/hybrid_v2_evaluation.csv</code></li>
+<li><code>results/hybrid_v2_method_comparison.csv</code></li>
+<li><code>results/hybrid_v2_fault_condition_evaluation.csv</code></li>
+<li><code>results/hybrid_v2_fault_condition_summary.csv</code></li>
+<li><code>results/hybrid_v2_final_analysis.csv</code></li>
+<li><code>results/hybrid_v2_fault_condition_improvement.csv</code></li>
+<li><code>results/hybrid_v2_feature_analysis.csv</code></li>
+</ul>
+
+<h2>22. Final visualization files</h2>
+<ul>
+<li><code>results/plots/01_overall_mean_mae.png</code> — overall comparison.</li>
+<li><code>results/plots/04_fault_condition_mean_mae.png</code> — fault-condition comparison.</li>
+<li><code>results/plots/07_hybrid_v2_feature_wise_mae.png</code> — feature-wise Hybrid V2 performance.</li>
+</ul>
+
+<h2>23. Main architecture</h2>
+<pre>
+IoT Sensors
+      ↓
+Data Preprocessing
+      ↓
+Sensor Data Streams
+      ↓
+Fault / Anomaly Conditions
+      ↓
+EDGE DEVICE / GATEWAY
+      ↓
+Sensor Health Assessment
+      ↓
+Hybrid V2 Weight Fusion
+      ↓
+Weight Normalization
+      ↓
+Resilient Aggregation
+      ↓
+Reliable Aggregated IoT Data
+      ↓
+Evaluation
+(MAE / RMSE / R²)
+
+Hybrid V2:
+Fixed Reliability
+        +
+Adaptive Reliability
+        +
+Deviation Confidence
+        +
+Availability
+        ↓
+Dynamic Sensor Weights
+</pre>
+
+<h2>24. Example: one sensor fails</h2>
+<ol>
+<li>Five sensors report a feature.</li>
+<li>One sensor suddenly reports an extreme value.</li>
+<li>The median provides a robust reference.</li>
+<li>The faulty reading has larger deviation.</li>
+<li>Deviation confidence decreases.</li>
+<li>If sensor health is also degraded, adaptive reliability decreases.</li>
+<li>Its final weight becomes smaller.</li>
+<li>The remaining trustworthy sensors dominate the aggregate.</li>
+</ol>
+
+<h2>25. Research contribution</h2>
+<div class="box">
+“We propose a lightweight, interpretable, reliability-aware resilient aggregation framework that
+combines fixed sensor reliability, adaptive sensor health, and deviation-based confidence, and
+systematically evaluates its behavior across heterogeneous sensor-failure scenarios.”
+</div>
+<p>
+The safe contribution claim is the specific lightweight combination and systematic evaluation, not
+the invention of the general concepts of sensor fusion, reliability or anomaly detection.
+</p>
+
+<h2>26. Limitations and future work</h2>
+<ul>
+<li>Current sensor inputs are simulated rather than collected from a long-term physical deployment.</li>
+<li>Faults are controlled experimental conditions rather than uncontrolled field failures.</li>
+<li>Future validation should use physical IoT sensors.</li>
+<li>Future work can test resource-constrained edge hardware.</li>
+<li>Additional failure patterns and communication-aware aggregation can be investigated.</li>
+</ul>
+
+<h2>27. High-priority viva questions</h2>
+
+<h3>What is your main problem?</h3>
+<p>Reliable aggregation of multi-sensor IoT data when individual sensor observations become unreliable.</p>
+
+<h3>Why use weather data?</h3>
+<p>It provides a multivariate, time-dependent sensing environment for testing resilience. It is not the prediction target.</p>
+
+<h3>What is Hybrid V2?</h3>
+<p>A reliability-aware weighted aggregation mechanism combining fixed reliability, adaptive reliability,
+deviation-based confidence and availability handling.</p>
+
+<h3>Why not simple mean?</h3>
+<p>Mean treats available sensors equally and can be strongly influenced by faulty readings.</p>
+
+<h3>Why not median?</h3>
+<p>Median is robust to extremes but does not explicitly model sensor-specific trust or changing health.</p>
+
+<h3>What happens to missing data?</h3>
+<p>The unavailable observation is excluded and the remaining valid weights are normalized.</p>
+
+<h3>What are your metrics?</h3>
+<p>MAE and RMSE should be low; R² should be high.</p>
+
+<h3>What is your best result?</h3>
+<p>Hybrid V2: mean MAE 0.185325, mean RMSE 0.238880, mean R² 0.999345.</p>
+
+<h3>How much better than median?</h3>
+<p>7.30% lower MAE and 8.57% lower RMSE under the evaluated experimental conditions.</p>
+
+<h3>Is it completely novel?</h3>
+<p>The general concepts already exist. The defensible contribution is our lightweight combination of
+fixed reliability, adaptive sensor health and deviation-based confidence, together with systematic
+multi-fault evaluation.</p>
+
+<h3>Can it work with real sensors?</h3>
+<p>Architecturally yes. The simulated sensor input can be replaced by physical sensor streams, but
+real-hardware validation remains future work.</p>
+
+<h2>28. 60-second final explanation</h2>
+<div class="box viva">
+Our project is an Edge-AI-based resilient aggregation system for IoT applications. We use historical
+weather data only as a multivariate sensing environment. We clean and synchronize the data and simulate
+five sensor streams. We then inject faults such as spikes, missing observations, communication gaps,
+cross-sensor anomalies and gradual drift. At the edge-processing stage, we assess sensor behavior using
+temporal and cross-sensor evidence. Hybrid V2 combines fixed reliability, adaptive sensor reliability
+and deviation-based confidence to calculate dynamic sensor weights, while availability handling deals
+with missing readings. The weighted values are aggregated into a resilient estimate. We compare Hybrid
+V2 with simple mean, median, fixed reliability and adaptive resilient methods using MAE, RMSE and R².
+Hybrid V2 achieved the best overall results in our experiments. The architecture can later accept real
+IoT sensor streams.
+</div>
+
+<h2>29. Final mental model</h2>
+<pre>
+The project is NOT:
+“Predict the weather.”
+
+The project IS:
+“Can we trust and combine sensor data
+when some sensors are unreliable?”
+
+             ↓
+Detect abnormal behavior
+             ↓
+Estimate sensor health
+             ↓
+Calculate sensor reliability
+             ↓
+Give trustworthy readings more influence
+             ↓
+Reduce unreliable sensor influence
+             ↓
+Produce resilient aggregated data
+             ↓
+Measure the improvement
+</pre>
+
+<p class="small">
+This guide reflects the project checkpoints and validated results established during development.
+Future physical-sensor deployment is clearly separated from the current historical-data and simulation
+experiments.
+</p>
+
+</body>
+</html>
